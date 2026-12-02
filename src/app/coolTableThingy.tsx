@@ -1,4 +1,6 @@
-"use client";
+"use cache";
+
+import { Suspense } from "react";
 
 const coolRecordThingy = {
   entry1: {
@@ -25,22 +27,62 @@ const coolRecordThingy = {
   }
 };
 
-export default function CoolTableThingy() {
-  const rrwData = { loggedMap: false };
-  recursiveRecordWalk<string, any>(coolRecordThingy, (map, key, itrDepth, data): void => {
-    if (!data.loggedMap) {
-      console.log(map, "\n");
-      data.loggedMap = true;
+export default async function CoolTableThingy() {
+  const rwwState: Record<string, Array<React.ReactNode>> = { output: [] };
+  recursiveRecordWalk(coolRecordThingy, (map, key, depth, state): void => {
+    const elementKey: string = crypto.randomUUID();
+
+    let element: React.ReactNode = <></>;
+
+    if (typeof map[key] !== "object") {
+      element =
+        <span key={elementKey}>
+          <strong>{`${key}: `}</strong>{`${map[key]}`}<br />
+        </span>;
+    } else {
+      const headerLevel: number = (depth <= 5 && depth >= 0) ? depth + 1 : 6;
+      const headerContents: string = `${key[0].toLocaleUpperCase()}${key.slice(1)}`;
+
+      switch (headerLevel) {
+        case 1:
+          element = <h1 key={elementKey}>{headerContents}</h1>;
+          break;
+        case 2:
+          element = <h2 key={elementKey}>{headerContents}</h2>;
+          break;
+        case 3:
+          element = <h3 key={elementKey}>{headerContents}</h3>;
+          break;
+        case 4:
+          element = <h4 key={elementKey}>{headerContents}</h4>;
+          break;
+        case 5:
+          element = <h5 key={elementKey}>{headerContents}</h5>;
+          break;
+        case 6:
+          element = <h6 key={elementKey}>{headerContents}</h6>;
+          break;
+        default:
+          element = <h6 key={elementKey}>{headerContents}</h6>;
+          break;
+      }
     }
 
-    console.log(itrDepth, key);
-  }, rrwData);
+    state.output.push(element);
+  }, rwwState);
+
+  console.log(rwwState);
 
   return (
-    <table>
-      <tbody>
-      </tbody>
-    </table>
+    <Suspense fallback="...">
+      <div>
+        {
+          rwwState.output.map((it): React.ReactNode => {
+            return it;
+          })
+        }
+      </div>
+    </Suspense>
   );
 }
 
@@ -49,20 +91,20 @@ type RecursiveRecordWalkCallback<
   K extends RecordKey, V
 > = 
   null | (
-  (map: Record<K, V>, key: K, itrDepth: number, data: any) => void
+  (map: Record<K, V>, key: K, itrDepth: number, state: any) => void
 );
 
 function recursiveRecordWalk<K extends RecordKey, V>(
   map: Record<K, V>,
   cb: RecursiveRecordWalkCallback<K, V> = null,
-  data: any = null,
+  state: any = null,
   itrDepth: number = 0
 ): void {
   for (const key of Object.keys(map)) {
     if (cb !== null)
-      cb(map, key as K, itrDepth, data);
+      cb(map, key as K, itrDepth, state);
 
     if (typeof map[key as K] === "object")
-      recursiveRecordWalk(map[key as K] as Record<K, V>, cb, data, itrDepth+1);
+      recursiveRecordWalk(map[key as K] as Record<K, V>, cb, state, itrDepth+1);
   }
 }
