@@ -1,3 +1,5 @@
+"use client";
+
 const coolRecordThingy = {
   entry1: {
     thingy1: "Jello",
@@ -24,7 +26,7 @@ const coolRecordThingy = {
 };
 
 export default function CoolTableThingy() {
-  const rrwData = {loggedMap: false};
+  const rrwData = { loggedMap: false };
   recursiveRecordWalk<string, any>(coolRecordThingy, (map, key, itrDepth, data): void => {
     if (!data.loggedMap) {
       console.log(map, "\n");
@@ -51,7 +53,7 @@ type RecursiveRecordWalkCallback<
 );
 
 function recursiveRecordWalk<K extends RecordKey, V>(
-  map: Record<any, any>,
+  map: Record<K, V>,
   cb: RecursiveRecordWalkCallback<K, V> = null,
   data: any = null,
   itrDepth: number = 0
@@ -60,7 +62,7 @@ function recursiveRecordWalk<K extends RecordKey, V>(
     if (cb !== null)
       cb(map, key as K, itrDepth, data);
 
-    if (typeof map[key] === "object")
-      recursiveRecordWalk(map[key], cb, data, itrDepth+1);
+    if (typeof map[key as K] === "object")
+      recursiveRecordWalk(map[key as K] as Record<K, V>, cb, data, itrDepth+1);
   }
 }
