@@ -1,6 +1,6 @@
 export type RecursiveRecordWalkCallbackProps = {
   map: Record<keyof any, any>,
-  key: any,
+  key: keyof any,
   depth: number,
   data: any
 };
